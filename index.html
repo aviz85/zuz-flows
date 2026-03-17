@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>Zuz Bot Flows</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #1a1a2e; color: #e0e0e0; }
+    .tabs { display: flex; gap: 0; background: #16213e; border-bottom: 2px solid #0f3460; position: sticky; top: 0; z-index: 10; }
+    .tab { padding: 16px 28px; cursor: pointer; font-size: 16px; font-weight: 600; border: none; background: transparent; color: #8899aa; transition: all 0.2s; }
+    .tab:hover { background: #1a2744; color: #ccc; }
+    .tab.active { color: #e94560; border-bottom: 3px solid #e94560; background: #1a2744; }
+    .flow-container { padding: 30px; display: none; }
+    .flow-container.active { display: block; }
+    h2 { color: #e94560; margin-bottom: 20px; font-size: 24px; }
+    .diagram { background: #fff; border-radius: 12px; padding: 30px; max-width: 100%; overflow-x: auto; }
+    .diagram svg { max-width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="tabs">
+    <div class="tab active" onclick="showTab(0)">1. אונבורדינג</div>
+    <div class="tab" onclick="showTab(1)">2. מידע סביבתי</div>
+    <div class="tab" onclick="showTab(2)">3. ביקור באתרים</div>
+    <div class="tab" onclick="showTab(3)">4. חידות</div>
+  </div>
+
+  <div class="flow-container active" id="flow-0">
+    <h2>1. Onboarding — אונבורדינג</h2>
+    <div class="diagram" id="diagram-0"></div>
+  </div>
+
+  <div class="flow-container" id="flow-1">
+    <h2>2. Environmental Info — מידע סביבתי</h2>
+    <div class="diagram" id="diagram-1"></div>
+  </div>
+
+  <div class="flow-container" id="flow-2">
+    <h2>3. Site Visiting — ביקור באתרים</h2>
+    <div class="diagram" id="diagram-2"></div>
+  </div>
+
+  <div class="flow-container" id="flow-3">
+    <h2>4. Riddles — חידות</h2>
+    <div class="diagram" id="diagram-3"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'default',
+      flowchart: {
+        useMaxWidth: true,
+        htmlLabels: true,
+        curve: 'basis'
+      }
+    });
+
+    const diagrams = [
+      `flowchart TD
+    START((פנייה של לקוח)) --> CHECK{מספר חדש?}
+    CHECK -->|כן| WELCOME["[נעים להכיר]<br/>כפתור"]
+    CHECK -->|לא - שיחק היום| CONTINUE["[ממשיכים לשחק!]<br/>X זוזים"]
+    CHECK -->|לא - לא שיחק היום| WELCOME_BACK["[כיף שחזרת]"]
+    CONTINUE --> MENU["[הודעת תפריט]"]
+    WELCOME_BACK --> REGION_SELECT
+    WELCOME --> INFO["[מידע חשוב נוסף]<br/>כפתור"]
+    INFO --> WARMUP["[חידת חימום]<br/>חידה ראשונה"]
+    WARMUP --> WARMUP_ANS{תשובה?}
+    WARMUP_ANS -->|נכונה| WARMUP_OK["[תגובה חיובית]"]
+    WARMUP_ANS -->|שגויה| WARMUP_WRONG["[תגובה שגויה]"]
+    WARMUP_WRONG --> WARMUP_ANS
+    WARMUP_OK --> CONSENT
+    CONSENT["[אישור שימוש]<br/>כפתור אישור"] --> CONTACT["[שמירת איש קשר]<br/>vCard + כפתור שמרנו!"]
+    CONTACT --> REGION_SELECT
+    REGION_SELECT["[בחירת איזור]<br/>6 אזורים:<br/>גוש עציון | הר חברון | בנימין<br/>בקעת הירדן | שומרון | מדבר יהודה"]
+    REGION_SELECT --> REGION_RESP["[תגובה לבחירת איזור]"]
+    REGION_RESP --> MENU
+    MENU["[הודעת תפריט]<br/>🎯 לפתור חידות<br/>📍 לבקר באתרים<br/>🏷️ מה בסביבה"]
+    style START fill:#4CAF50,color:#fff
+    style MENU fill:#2196F3,color:#fff
+    style CHECK fill:#FF9800,color:#fff
+    style WARMUP_ANS fill:#FF9800,color:#fff`,
+
+      `flowchart TD
+    MENU["[הודעת תפריט]"] -->|כפתור: לדעת מה בסביבה| SUBMENU
+    SUBMENU["[תפריט משנה בסביבה]<br/>🍽️ קפה ומסעדות<br/>🎡 אטרקציות ופעילויות<br/>🎉 אירועים והופעות"]
+    SUBMENU -->|בחירת קטגוריה| LOC_REQ["בקשת מיקום מהמשתמש"]
+    LOC_REQ -->|שליחת מיקום| RESULTS
+    RESULTS["רשימת 5 הקרובים ביותר<br/>{שם + תיאור קצר}<br/><br/>אירועים: קודם של היום באיזור<br/>עבר תאריך = לא פעיל"]
+    RESULTS --> SATISFIED{מצאתם משהו מתאים?}
+    SATISFIED -->|כן תודה!| CLOSING["אפשר לחזור למשחק!<br/>כתבו תפריט"]
+    SATISFIED -->|לא ממש| MORE["עוד 5 מקומות"]
+    MORE --> SATISFIED
+    CLOSING --> MENU_RETURN["[הודעת תפריט]"]
+    style MENU fill:#2196F3,color:#fff
+    style SUBMENU fill:#9C27B0,color:#fff
+    style SATISFIED fill:#FF9800,color:#fff
+    style MENU_RETURN fill:#2196F3,color:#fff`,
+
+      `flowchart TD
+    MENU["[הודעת תפריט]"] -->|כפתור: לבקר באתרים| LOC_REQ
+    LOC_REQ["[הודעת ביקוש מיקום]<br/>שלח מיקום להמלצת אתרים"]
+    LOC_REQ -->|שליחת מיקום| SITE_LIST
+    SITE_LIST["5 אתרים קרובים<br/>{שם + תיאור קצר}<br/>כתבו מספר או שם אתר"]
+    SITE_LIST -->|בחירת אתר| SITE_DETAIL
+    SITE_DETAIL["[תיאור מורחב]<br/>תמונה + שם + תיאור<br/>בתשלום? + שעות + טלפון + לינק"]
+    SITE_DETAIL --> DRIVE{"נוסעים לשם?"}
+    DRIVE -->|בהחלט!| REMINDER["שלחו מיקום בהגעה<br/>לבונוס נקודות!"]
+    DRIVE -->|רוצים אתר אחר| SITE_LIST
+    DRIVE -->|לחזור לתפריט| MENU_RET1["[הודעת תפריט]"]
+    REMINDER -->|מיקום מזוהה כאתר| CHECK{כבר ביקרתם?}
+    CHECK -->|לא| POINTS["[נקודות ביקור]<br/>+X זוזים<br/>סהכ: Y זוזים"]
+    CHECK -->|כן| DUP["[ביקור כפול]<br/>כבר קיבלתם נקודות!<br/>כתבו ביקור לאתרים נוספים"]
+    POINTS --> MENU_RET2["[הודעת תפריט]"]
+    DUP --> MENU_RET3["[הודעת תפריט]"]
+    style MENU fill:#2196F3,color:#fff
+    style DRIVE fill:#FF9800,color:#fff
+    style CHECK fill:#FF9800,color:#fff
+    style POINTS fill:#4CAF50,color:#fff
+    style DUP fill:#f44336,color:#fff
+    style MENU_RET1 fill:#2196F3,color:#fff
+    style MENU_RET2 fill:#2196F3,color:#fff
+    style MENU_RET3 fill:#2196F3,color:#fff`,
+
+      `flowchart TD
+    MENU["[הודעת תפריט]"] -->|כפתור: לפתור חידות| REQ
+    REQ["[תגובה לבקשת חידה]"] --> SEND
+    SEND["שליחת חידה<br/>{תמונה + טקסט}<br/><br/>לוגיקה: מותאמת לאיזור,<br/>גיוון רמות, לא כפולה"]
+    SEND --> ANS{תשובת המשתמש}
+    ANS -->|נכונה| CORRECT["[תשובה נכונה]<br/>{טקסט + תמונה}<br/>+X זוזים"]
+    ANS -->|שגויה| WRONG_CT{כמה שגויות רצופות?}
+    ANS -->|רמז| HINT["[בקשת רמז]<br/>{טקסט רמז מכרטיס}"]
+    ANS -->|דלג| SKIP["[דילוג]<br/>חידה הבאה"]
+    WRONG_CT -->|"1-2"| WRONG["[תגובה שגויה]<br/>1 מ-5 תגובות מגוונות<br/>+ הצעה לרמז"]
+    WRONG_CT -->|3| THREE["[3 שגויות רצופות]<br/>כפתורים:<br/>לדלג / לנסות שוב"]
+    WRONG --> ANS
+    HINT --> ANS
+    THREE -->|לדלג| SKIP
+    THREE -->|לנסות שוב| ANS
+    CORRECT --> SURP{כל 3 צבירות?}
+    SKIP --> NEXT["חידה הבאה / תפריט"]
+    SURP -->|לא| H100{הגיע ל-100?}
+    SURP -->|כן| PRIZE["[הפתעה]<br/>גלגל מזל / כרטיס גירוד<br/>לינק חיצוני"]
+    PRIZE --> H100
+    H100 -->|לא| NEXT
+    H100 -->|כן, פעם ראשונה| HUNDRED["[100 זוזים!]<br/>פרס: משחק חידות משפחתי"]
+    HUNDRED --> MENU_RET["[הודעת תפריט]"]
+    NEXT --> MENU_RET2["[הודעת תפריט]"]
+    style MENU fill:#2196F3,color:#fff
+    style ANS fill:#FF9800,color:#fff
+    style WRONG_CT fill:#FF9800,color:#fff
+    style SURP fill:#FF9800,color:#fff
+    style H100 fill:#FF9800,color:#fff
+    style CORRECT fill:#4CAF50,color:#fff
+    style HUNDRED fill:#4CAF50,color:#fff
+    style WRONG fill:#f44336,color:#fff
+    style THREE fill:#f44336,color:#fff
+    style PRIZE fill:#E91E63,color:#fff
+    style MENU_RET fill:#2196F3,color:#fff
+    style MENU_RET2 fill:#2196F3,color:#fff`
+    ];
+
+    async function renderAll() {
+      for (let i = 0; i < diagrams.length; i++) {
+        const { svg } = await mermaid.render(`mermaid-${i}`, diagrams[i]);
+        document.getElementById(`diagram-${i}`).innerHTML = svg;
+      }
+    }
+
+    renderAll();
+
+    function showTab(index) {
+      document.querySelectorAll('.tab').forEach((t, i) => {
+        t.classList.toggle('active', i === index);
+      });
+      document.querySelectorAll('.flow-container').forEach((c, i) => {
+        c.classList.toggle('active', i === index);
+      });
+    }
+  </script>
+</body>
+</html>
